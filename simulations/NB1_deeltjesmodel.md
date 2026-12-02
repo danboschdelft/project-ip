@@ -42,7 +42,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Beginwaarden
-dt = 0.25                  #s
+dt = 0.25                #s
 t_e = 10                   #s
 N = int(t_e/dt)+1
 t = np.arange(0,t_e+dt,dt) #s
@@ -196,6 +196,10 @@ Voorspel en controleer vervolgens met onderstaande code.
 op de x-as: 0,1,2,3
 
 ```python
+print(particle_array[0].r,particle_array[1].r,particle_array[2].r,particle_array[3].r)
+```
+
+```python
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -264,6 +268,7 @@ Onze simulaties worden snel “zwaar”. Er moeten veel berekeningen gedaan word
 ```python
 import time
 import numpy as np
+resultaat = 0
 
 start = time.time()
 
@@ -452,6 +457,8 @@ def init():
 # Update function for each frame
 def update(frame):
     particle.update_position()
+    if particle.r[0] + particle.R > 10 or particle.r[0] - particle.R < -10:
+        particle.v = -particle.v
     dot.set_data([particle.r[0]], [particle.r[1]])
     if particle.r[0] >= 10 or particle.r[0] <= -10:
         particle.v = -particle.v
@@ -479,6 +486,10 @@ Controleer je eigen antwoord door de functie hierboven even te vervangen door de
 # doorlopende doos
 def update(frame):
     particle.update_position()
+    if particle.r[0] > 10:
+        particle.r[0] = -10
+    if particle.r[0] < -10:
+        particle.r[0] = 10
     dot.set_data([particle.r[0]], [particle.r[1]])
     if particle.r[0] >= 10:
         particle.r[0] == -10
@@ -496,6 +507,8 @@ Test wederom je code door de vernieuwde functie hierboven te plakken.
 # harde wanden
 def update(frame):
     particle.update_position()
+    if particle.r[0] + particle.R > 10 or particle.r[0] - particle.R < -10:
+        particle.v = -particle.v
     dot.set_data([particle.r[0]], [particle.r[1]])
     if particle.r[0] >= -10:
         particle.v = -v
@@ -650,7 +663,7 @@ Herinner wat we in Q1 hebben gedaan bij de basics van een numerieke simulatie...
 ```
 
 ```{solution} ex-deeltjesmodel-6
-Jouw antwoord hier...
+Hij blijft oneindig stuiteren omdat bij elke stuiter volledig de kinetische energie behouden blijft.
 ```
 
 Een optie om de simulatie te verbeteren is de tijdstap $\Delta t$ kleiner te maken, maar dan hebben we ook meer geduld meer nodig - het aantal berekeningen schaalt met $\frac{1}{\Delta t}$. Een tweede optie is een meer directe oplossing: We weten dat $a = \mathrm{const.}$ en daarom weten we ook de bewegingsvergelijking van het deeltje!
@@ -773,6 +786,7 @@ def init():
 
 # Update function for each frame
 def update(frame):
+        
     particleA.update_position()
     particleA.update_velocity(a)
     particleB.update_position()
@@ -1051,6 +1065,7 @@ def update(frame):
 
     #collision detection and response
     if particleA.collide_detection(particleB):
+        counter += 1
         vA, vB, mA, mB, rA, rB = particleA.v, particleB.v, particleA.m, particleB.m, particleA.r, particleB.r
         vA_new = vA - 2 * mB / (mA + mB) * np.dot(vA - vB, rA - rB) / (1e-12+np.linalg.norm(rA - rB))**2 * (rA - rB)
         vB_new = vB - 2 * mA / (mA + mB) * np.dot(vB - vA, rB - rA) / (1e-12+np.linalg.norm(rB - rA))**2 * (rB - rA)
@@ -1083,6 +1098,8 @@ ani = FuncAnimation(fig, update, frames=range(200), init_func=init, blit=True, i
 from IPython.display import HTML
 HTML(ani.to_jshtml())
 ```
+
+
 
 ```{exercise}
 Pas de bovenstaande code aan zodat $m_1 = 1$ en $m_2 = 50$. Run de code en geef hieronder als integer aan hoeveel botsingen totaal hebben plaats gevonden. Let op! Het kan zijn dat je voor het precies antwoord nog wat dingen moet aanpassen...
